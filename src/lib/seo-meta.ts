@@ -4,7 +4,6 @@ import {
   CATEGORY_PAGES,
   SEO_ARTICLES,
   SEO_AUTHOR,
-  STORE_ADDRESS,
   STORE_PHONE_DISPLAY,
   HERO_BG_IMAGE,
   extractSlugFromPathname,
@@ -23,7 +22,6 @@ import {
 export interface PageSeoMeta {
   title: string;
   description: string;
-  keywords: string;
   canonicalPath: string;
   ogType: 'website' | 'product' | 'article';
   ogImage: string;
@@ -86,51 +84,39 @@ function fitDescriptionLength(lead: string, cta: string): string {
   return clampOnWordBoundary(padded, 159) + '.';
 }
 
-const CATEGORY_SEO_META: Record<string, { title: string; description: string; keywords: string }> = {
+const CATEGORY_SEO_META: Record<string, { title: string; description: string }> = {
   'hai-san-tuoi-song': {
     title: 'Hải Sản Tươi Sống Hoằng Tiến — Ghe Sáng | Yến Hải',
     description:
-      'Mua mực ống tươi, cá thu phấn khoanh giữa, bạch tuộc, tôm biển ghe Hoằng Tiến cập bến sáng sớm. Bao ăn 1 đổi 1 tận nơi, liên hệ Zalo 0356.136.859.',
-    keywords:
-      'hải sản tươi sống Hoằng Tiến, mực ống biển tươi, cá thu phấn cắt khoanh giữa, bạch tuộc tươi, tôm biển tươi, Hải Sản Yến Hải'
+      'Mua mực ống tươi, cá thu phấn khoanh giữa, bạch tuộc, tôm biển ghe Hoằng Tiến cập bến sáng sớm. Bao ăn 1 đổi 1 tận nơi, liên hệ Zalo 0356.136.859.'
   },
   'hai-san-dong-lanh': {
     title: 'Bề Bề Nõn Full Trứng & Nõn Tôm VIP — Hải Sản Yến Hải',
     description:
-      'Bề bề bóc nõn full trứng, nõn tôm biển hấp bóc sẵn đóng khay 500g cấp đông sâu -18°C từ Hải Sản Yến Hải Hoằng Tiến. Bao ăn 1 đổi 1, gọi 0356.136.859.',
-    keywords:
-      'bề bề bóc nõn full trứng, nõn tôm biển bóc sẵn, bề bề nõn đóng khay VIP 500g, hải sản đông lạnh Hoằng Tiến, Hải Sản Yến Hải'
+      'Bề bề bóc nõn full trứng, nõn tôm biển hấp bóc sẵn đóng khay 500g cấp đông sâu -18°C từ Hải Sản Yến Hải Hoằng Tiến. Bao ăn 1 đổi 1, gọi 0356.136.859.'
   },
   'hai-san-kho': {
     title: 'Cá Khô Rút Xương Phơi Nắng Hoằng Tiến | Hải Sản Yến Hải',
     description:
-      'Cá khô rút xương phơi nắng tự nhiên tại Hoằng Tiến - Thanh Hóa, đóng túi hút chân không 500g không chất bảo quản làm quà biếu. Đặt ngay: 0356.136.859.',
-    keywords:
-      'cá khô rút xương phơi nắng, hải sản khô Hoằng Tiến Thanh Hóa, đặc sản quà biếu Thanh Hóa, Hải Sản Yến Hải'
+      'Cá khô rút xương phơi nắng tự nhiên tại Hoằng Tiến - Thanh Hóa, đóng túi hút chân không 500g không chất bảo quản làm quà biếu. Đặt ngay: 0356.136.859.'
   }
 };
 
-const ARTICLE_SEO_META: Record<string, { title: string; description: string; keywords: string }> = {
+const ARTICLE_SEO_META: Record<string, { title: string; description: string }> = {
   'cach-chon-muc-ong-bien-tuoi-ngon-khong-ngam-nuoc': {
     title: 'Cách Chọn Mực Ống Biển Tươi Không Ngâm Nước | Yến Hải',
     description:
-      '5 dấu hiệu nhận biết mực ống câu tươi Hoằng Tiến qua da mi nơ, mắt mực và độ hao khi hấp dưới 12%. Tư vấn đặt mực tươi ghe sáng: 0356.136.859.',
-    keywords:
-      'cách chọn mực ống tươi, phân biệt mực ngâm nước, mực ống biển Hoằng Tiến, Hải Sản Yến Hải'
+      '5 dấu hiệu nhận biết mực ống câu tươi Hoằng Tiến qua da mi nơ, mắt mực và độ hao khi hấp dưới 12%. Tư vấn đặt mực tươi ghe sáng: 0356.136.859.'
   },
   'phan-biet-be-be-non-full-trung-va-be-be-thit-loai-1': {
     title: 'Phân Biệt Bề Bề Nõn Full Trứng & Nõn Thịt | Yến Hải',
     description:
-      'So sánh bề bề nõn full trứng béo gạch và bề bề nõn thịt khay VIP 500g (3.5kg sống bóc 1kg nõn) tại Hải Sản Yến Hải Hoằng Tiến. Gọi: 0356.136.859.',
-    keywords:
-      'phân biệt bề bề nõn full trứng, bề bề nõn thịt size đại, bề bề tôm tít Hoằng Tiến, Hải Sản Yến Hải'
+      'So sánh bề bề nõn full trứng béo gạch và bề bề nõn thịt khay VIP 500g (3.5kg sống bóc 1kg nõn) tại Hải Sản Yến Hải Hoằng Tiến. Gọi: 0356.136.859.'
   },
   'cach-bao-quan-va-gui-hai-san-di-xa-giu-tron-vi-ngot': {
     title: 'Cách Bảo Quản & Gửi Hải Sản Đi Xa Ngon | Yến Hải',
     description:
-      'Quy trình đóng khay hút chân không ủ đá thùng xốp gửi xe Hà Nội và mẹo rã đông hải sản trong 10–15 phút giữ trọn 99% vị ngọt. Hotline 0356.136.859.',
-    keywords:
-      'cách bảo quản hải sản cấp đông, cách rã đông bề bề nõn tôm, gửi hải sản Hoằng Tiến đi Hà Nội, Hải Sản Yến Hải'
+      'Quy trình đóng khay hút chân không ủ đá thùng xốp gửi xe Hà Nội và mẹo rã đông hải sản trong 10–15 phút giữ trọn 99% vị ngọt. Hotline 0356.136.859.'
   }
 };
 
@@ -143,13 +129,6 @@ export function buildPageSeoMeta(
   if (productSlug !== null) {
     const product = findProductBySlug(products, productSlug);
     if (product) {
-      const catLabel =
-        product.category === 'fresh'
-          ? 'Hải Sản Tươi Sống'
-          : product.category === 'frozen'
-          ? 'Hải Sản Đông Lạnh VIP'
-          : 'Hải Sản Khô Phơi Nắng';
-
       const cleanTitle = fitTitleLength(product.name);
       const cleanDesc = fitDescriptionLength(
         `${product.name} (${product.subtitle}) tại Vựa Yến Hải Hoằng Tiến`,
@@ -159,9 +138,6 @@ export function buildPageSeoMeta(
       return {
         title: cleanTitle,
         description: cleanDesc,
-        keywords: `${product.name}, ${product.mobileName}, ${catLabel}, Hải Sản Yến Hải, ${STORE_ADDRESS}, ${
-          product.bestDishes ? product.bestDishes.join(', ') : ''
-        }`,
         canonicalPath: getProductRoutePath(product),
         ogType: 'product',
         ogImage: product.image,
@@ -174,7 +150,6 @@ export function buildPageSeoMeta(
     return {
       title: 'Không tìm thấy sản phẩm hải sản | Hải Sản Yến Hải',
       description: `Mặt hàng đang được cập nhật tại Vựa Hải Sản Yến Hải Hoằng Tiến, Thanh Hóa. Xem bảng hàng tươi mới về trong ngày hoặc gọi ngay ${STORE_PHONE_DISPLAY}.`,
-      keywords: 'Hải Sản Yến Hải, Hoằng Tiến, Hoằng Hóa, Thanh Hóa',
       canonicalPath: '/',
       ogType: 'website',
       ogImage: HERO_BG_IMAGE,
@@ -197,9 +172,6 @@ export function buildPageSeoMeta(
             category.introSummary,
             `Bao ăn 1 đổi 1, liên hệ Zalo ${STORE_PHONE_DISPLAY}.`
           ),
-        keywords:
-          preset?.keywords ||
-          `${category.name}, Hải Sản Yến Hải, ${STORE_ADDRESS}`,
         canonicalPath: getCategoryRoutePath(category.id),
         ogType: 'website',
         ogImage: category.featuredImage,
@@ -212,7 +184,6 @@ export function buildPageSeoMeta(
     return {
       title: 'Không tìm thấy danh mục hải sản | Hải Sản Yến Hải',
       description: `Danh mục không tồn tại tại Hải Sản Yến Hải Hoằng Tiến, Thanh Hóa. Mời bạn xem 3 nhóm hải sản tươi sống, đông lạnh và đồ khô qua Zalo ${STORE_PHONE_DISPLAY}.`,
-      keywords: 'Hải Sản Yến Hải, Hoằng Tiến, Thanh Hóa',
       canonicalPath: '/',
       ogType: 'website',
       ogImage: HERO_BG_IMAGE,
@@ -226,8 +197,6 @@ export function buildPageSeoMeta(
     return {
       title: 'Cẩm Nang Chọn & Bảo Quản Hải Sản Biển | Hải Sản Yến Hải',
       description: `Kinh nghiệm chọn mực ống tươi không ngâm nước, phân biệt bề bề nõn full trứng và cách gửi hải sản đi xa giữ trọn vị ngọt từ Vựa Yến Hải ${STORE_PHONE_DISPLAY}.`,
-      keywords:
-        'cẩm nang hải sản, cách chọn mực ống tươi, phân biệt bề bề nõn trứng, bảo quản hải sản đi xa, Hải Sản Yến Hải Hoằng Tiến',
       canonicalPath: '/cam-nang',
       ogType: 'website',
       ogImage: HERO_BG_IMAGE,
@@ -251,9 +220,6 @@ export function buildPageSeoMeta(
             article.excerpt,
             `Chia sẻ bởi ${SEO_AUTHOR.name}, gọi ${STORE_PHONE_DISPLAY}.`
           ),
-        keywords:
-          preset?.keywords ||
-          `${article.title}, cẩm nang hải sản, Hải Sản Yến Hải, ${STORE_ADDRESS}`,
         canonicalPath: getArticleRoutePath(article),
         ogType: 'article',
         ogImage: article.image,
@@ -266,7 +232,6 @@ export function buildPageSeoMeta(
     return {
       title: 'Không tìm thấy bài viết cẩm nang | Hải Sản Yến Hải',
       description: `Bài viết không tồn tại tại Cẩm nang Hải Sản Yến Hải Hoằng Tiến. Đọc các hướng dẫn chọn mực tươi và bề bề nõn hoặc gọi ngay ${STORE_PHONE_DISPLAY}.`,
-      keywords: 'Cẩm nang hải sản, Hải Sản Yến Hải, Hoằng Tiến',
       canonicalPath: '/cam-nang',
       ogType: 'website',
       ogImage: HERO_BG_IMAGE,
@@ -279,8 +244,6 @@ export function buildPageSeoMeta(
   return {
     title: 'Hải Sản Yến Hải — Vựa Tươi Sống & Đông Lạnh Hoằng Tiến',
     description: `Vựa Hải Sản Yến Hải Hoằng Tiến, Thanh Hóa: Mực ống tươi, bề bề nõn full trứng, nõn tôm, cá thu khoanh giữa. Bao ăn 1 đổi 1, gọi ngay Zalo ${STORE_PHONE_DISPLAY}.`,
-    keywords:
-      'Hải Sản Yến Hải, hải sản Hoằng Tiến Hoằng Hóa Thanh Hóa, Thôn Trường Phúc Xã Hoằng Tiến, Trường Tiểu học Hoằng Trường, hải sản Hải Tiến, bề bề bóc nõn full trứng, nõn tôm biển bóc sẵn, tôm biển tươi, mực ống biển tươi, cá thu phấn cắt khoanh giữa, bạch tuộc biển tươi, cá khô rút xương 1 nắng',
     canonicalPath: '/',
     ogType: 'website',
     ogImage: HERO_BG_IMAGE,
@@ -375,10 +338,7 @@ export function injectSeoAndSsrIntoHtml(options: {
     /<meta\s+name="description"[\s\S]*?\/>/,
     `<meta name="description" content="${escapeHtmlAttr(meta.description)}" />`
   );
-  html = html.replace(
-    /<meta\s+name="keywords"[\s\S]*?\/>/,
-    `<meta name="keywords" content="${escapeHtmlAttr(meta.keywords)}" />`
-  );
+  html = html.replace(/<meta\s+name="keywords"[\s\S]*?\/>\s*/g, '');
   html = html.replace(
     /<meta\s+name="robots"[\s\S]*?\/>/,
     `<meta name="robots" content="${escapeHtmlAttr(meta.robots)}" />`
@@ -395,6 +355,28 @@ export function injectSeoAndSsrIntoHtml(options: {
     /<link\s+rel="canonical"[\s\S]*?\/>/,
     `<link rel="canonical" href="${escapeHtmlAttr(fullCanonicalUrl)}" />`
   );
+  if (/<link\s+rel="alternate"\s+hreflang="vi-VN"[\s\S]*?\/>/.test(html)) {
+    html = html.replace(
+      /<link\s+rel="alternate"\s+hreflang="vi-VN"[\s\S]*?\/>/,
+      `<link rel="alternate" hreflang="vi-VN" href="${escapeHtmlAttr(fullCanonicalUrl)}" />`
+    );
+  } else {
+    html = html.replace(
+      /<link\s+rel="canonical"[\s\S]*?\/>/,
+      `<link rel="canonical" href="${escapeHtmlAttr(fullCanonicalUrl)}" />\n    <link rel="alternate" hreflang="vi-VN" href="${escapeHtmlAttr(fullCanonicalUrl)}" />`
+    );
+  }
+  if (/<link\s+rel="alternate"\s+hreflang="x-default"[\s\S]*?\/>/.test(html)) {
+    html = html.replace(
+      /<link\s+rel="alternate"\s+hreflang="x-default"[\s\S]*?\/>/,
+      `<link rel="alternate" hreflang="x-default" href="${escapeHtmlAttr(fullCanonicalUrl)}" />`
+    );
+  } else {
+    html = html.replace(
+      /<link\s+rel="alternate"\s+hreflang="vi-VN"[\s\S]*?\/>/,
+      `<link rel="alternate" hreflang="vi-VN" href="${escapeHtmlAttr(fullCanonicalUrl)}" />\n    <link rel="alternate" hreflang="x-default" href="${escapeHtmlAttr(fullCanonicalUrl)}" />`
+    );
+  }
   html = html.replace(
     /<meta\s+property="og:title"[\s\S]*?\/>/,
     `<meta property="og:title" content="${escapeHtmlAttr(meta.title)}" />`
@@ -422,6 +404,10 @@ export function injectSeoAndSsrIntoHtml(options: {
   html = html.replace(
     /<meta\s+name="twitter:image"[\s\S]*?\/>/,
     `<meta name="twitter:image" content="${escapeHtmlAttr(fullOgImage)}" />`
+  );
+  html = html.replace(
+    /<link\s+rel="preload"\s+as="image"[\s\S]*?\/>/,
+    `<link rel="preload" as="image" type="image/webp" fetchpriority="high" href="${escapeHtmlAttr(meta.ogImage)}" />`
   );
   html = html.replace(
     /<!--seo-tracking-->/,

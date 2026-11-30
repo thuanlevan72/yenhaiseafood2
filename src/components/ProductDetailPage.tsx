@@ -131,18 +131,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2.5 mb-5">
         <nav
           aria-label="Breadcrumb"
-          itemScope
-          itemType="https://schema.org/BreadcrumbList"
           className="text-xs sm:text-body-sm text-light-on-surface/70 flex flex-wrap items-center gap-1.5 min-w-0"
         >
-          <span
-            itemProp="itemListElement"
-            itemScope
-            itemType="https://schema.org/ListItem"
-            className="inline-flex items-center"
-          >
+          <span className="inline-flex items-center">
             <a
-              itemProp="item"
               href="/"
               onClick={(e) => {
                 e.preventDefault();
@@ -150,19 +142,12 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               }}
               className="hover:text-light-primary font-semibold transition-colors"
             >
-              <span itemProp="name">Trang chủ Yến Hải</span>
+              <span>Trang chủ Yến Hải</span>
             </a>
-            <meta itemProp="position" content="1" />
           </span>
           <span aria-hidden="true">/</span>
-          <span
-            itemProp="itemListElement"
-            itemScope
-            itemType="https://schema.org/ListItem"
-            className="inline-flex items-center"
-          >
+          <span className="inline-flex items-center">
             <a
-              itemProp="item"
               href={categoryRoute}
               onClick={(e) => {
                 e.preventDefault();
@@ -174,24 +159,14 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               }}
               className="hover:text-light-primary font-semibold text-ocean-blue transition-colors"
             >
-              <span itemProp="name">{categoryLabel}</span>
+              <span>{categoryLabel}</span>
             </a>
-            <meta itemProp="position" content="2" />
           </span>
           <span aria-hidden="true">/</span>
-          <span
-            itemProp="itemListElement"
-            itemScope
-            itemType="https://schema.org/ListItem"
-            className="inline-flex items-center min-w-0"
-          >
-            <span
-              itemProp="name"
-              className="text-light-primary font-bold truncate max-w-[220px] sm:max-w-md"
-            >
+          <span className="inline-flex items-center min-w-0">
+            <span className="text-light-primary font-bold truncate max-w-[220px] sm:max-w-md">
               {product.name}
             </span>
-            <meta itemProp="position" content="3" />
           </span>
         </nav>
 
@@ -209,17 +184,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
       </div>
 
       {/* Main Product Detail Card */}
-      <article
-        itemScope
-        itemType="https://schema.org/Product"
-        className="bg-white rounded-xl border border-light-outline-variant shadow-sm overflow-hidden"
-      >
-        <meta itemProp="sku" content={product.sku || `YH-SP-0${product.id}`} />
-        <meta itemProp="category" content={categoryLabel} />
-        <div itemProp="brand" itemScope itemType="https://schema.org/Brand">
-          <meta itemProp="name" content="Hải Sản Yến Hải" />
-        </div>
-
+      <article className="bg-white rounded-xl border border-light-outline-variant shadow-sm overflow-hidden">
         <div className="p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
           {/* Left 5 Columns: Product Real Image & Real Video Stage + 4-Item Spec Sheet */}
           <div className="lg:col-span-5 flex flex-col gap-4 min-w-0">
@@ -241,7 +206,6 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   src={product.image}
                   alt={product.seoAlt || product.name}
                   title={product.seoTitle || product.name}
-                  itemProp="image"
                   width={800}
                   height={800}
                   loading="eager"
@@ -361,47 +325,26 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           {/* Right 7 Columns: H1 Title, Price: Liên hệ, Options, CTAs */}
           <div className="lg:col-span-7 flex flex-col justify-between space-y-5 min-w-0">
             <div className="space-y-4">
-              {/* Subtitle + Verified Rating */}
+              {/* Subtitle + Verified Quality Badge */}
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-body-sm">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-50 border border-sky-200 font-label font-semibold text-ocean-blue">
                   <span>{product.subtitle}</span>
                 </span>
-                <span
-                  itemProp="aggregateRating"
-                  itemScope
-                  itemType="https://schema.org/AggregateRating"
-                  className="inline-flex items-center gap-1 font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200"
-                >
-                  <span>★</span>
-                  <span itemProp="ratingValue">{product.rating.toFixed(1)}</span>
-                  <span className="text-light-on-surface/65 font-normal">
-                    (<span itemProp="reviewCount">{product.reviewsCount}</span> đánh giá)
+                <span className="inline-flex items-center gap-1 font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+                  <span className="material-symbols-outlined text-[15px] text-fresh-green">
+                    verified
                   </span>
+                  <span>Tuyển chọn loại 1 • Bao ăn 1 đổi 1</span>
                 </span>
               </div>
 
               {/* Dedicated H1 for Product SEO */}
-              <h1
-                itemProp="name"
-                className="font-headline text-2xl sm:text-3xl lg:text-[32px] text-light-primary font-extrabold leading-snug text-balance"
-              >
+              <h1 className="font-headline text-2xl sm:text-3xl lg:text-[32px] text-light-primary font-extrabold leading-snug text-balance">
                 {product.name}
               </h1>
 
               {/* Price: Liên hệ & Direct Call/Zalo Box */}
-              <div
-                itemProp="offers"
-                itemScope
-                itemType="https://schema.org/Offer"
-                className="p-4 rounded-xl bg-rose-50/75 border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
-              >
-                <meta itemProp="priceCurrency" content="VND" />
-                <meta itemProp="price" content="0" />
-                <link itemProp="availability" href="https://schema.org/InStock" />
-                <link
-                  itemProp="itemCondition"
-                  href="https://schema.org/NewCondition"
-                />
+              <div className="p-4 rounded-xl bg-rose-50/75 border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
                 <div className="min-w-0">
                   <span className="block text-[11px] font-label uppercase font-bold text-light-on-surface/60">
                     Báo giá gốc tại vựa theo ngày ({product.unit.replace('/', '').trim()}):
@@ -442,10 +385,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               </div>
 
               {/* Concise Lead Description */}
-              <p
-                itemProp="description"
-                className="font-body text-body-md sm:text-base text-light-on-surface/85 leading-relaxed"
-              >
+              <p className="font-body text-body-md sm:text-base text-light-on-surface/85 leading-relaxed">
                 {product.description}
               </p>
 
@@ -653,10 +593,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             </div>
           )}
 
-          {/* Customer Reviews Preview for Product Authority */}
+          {/* Customer Reviews Preview for Store Authority */}
           <div className="bg-white rounded-xl border border-light-outline-variant p-5 sm:p-6 shadow-xs space-y-4">
             <h2 className="font-headline text-title-lg text-light-primary font-bold">
-              Phản Hồi Khách Hàng Đã Mua Tại Vựa Yến Hải
+              Phản Hồi Khách Hàng Về Vựa Yến Hải ({CUSTOMER_REVIEWS.length} Đánh Giá Thực Tế)
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {CUSTOMER_REVIEWS.map((rev) => (

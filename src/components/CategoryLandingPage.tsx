@@ -41,18 +41,10 @@ export const CategoryLandingPage: React.FC<CategoryLandingPageProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <nav
           aria-label="Breadcrumb"
-          itemScope
-          itemType="https://schema.org/BreadcrumbList"
           className="text-xs sm:text-body-sm text-light-on-surface/70 flex flex-wrap items-center gap-1.5"
         >
-          <span
-            itemProp="itemListElement"
-            itemScope
-            itemType="https://schema.org/ListItem"
-            className="inline-flex items-center"
-          >
+          <span className="inline-flex items-center">
             <a
-              itemProp="item"
               href="/"
               onClick={(e) => {
                 e.preventDefault();
@@ -60,21 +52,14 @@ export const CategoryLandingPage: React.FC<CategoryLandingPageProps> = ({
               }}
               className="hover:text-light-primary font-semibold transition-colors"
             >
-              <span itemProp="name">Trang chủ Yến Hải</span>
+              <span>Trang chủ Yến Hải</span>
             </a>
-            <meta itemProp="position" content="1" />
           </span>
           <span aria-hidden="true">/</span>
-          <span
-            itemProp="itemListElement"
-            itemScope
-            itemType="https://schema.org/ListItem"
-            className="inline-flex items-center"
-          >
-            <span itemProp="name" className="text-light-primary font-bold">
+          <span className="inline-flex items-center">
+            <span className="text-light-primary font-bold">
               {category.name}
             </span>
-            <meta itemProp="position" content="2" />
           </span>
         </nav>
 
@@ -161,8 +146,6 @@ export const CategoryLandingPage: React.FC<CategoryLandingPageProps> = ({
             return (
               <article
                 key={product.id}
-                itemScope
-                itemType="https://schema.org/Product"
                 className="bg-white rounded-lg border border-light-outline-variant overflow-hidden hover:shadow-lg transition-all flex flex-col group"
               >
                 <figure className="relative h-52 bg-light-surface-container overflow-hidden m-0">
@@ -197,8 +180,8 @@ export const CategoryLandingPage: React.FC<CategoryLandingPageProps> = ({
                   <div>
                     <div className="flex items-center justify-between text-xs text-light-on-surface/60 mb-1">
                       <span className="truncate">{product.subtitle}</span>
-                      <span className="font-bold text-amber-600 shrink-0">
-                        ★ {product.rating.toFixed(1)} ({product.reviewsCount})
+                      <span className="font-semibold text-emerald-700 shrink-0">
+                        ✓ Loại 1
                       </span>
                     </div>
                     <h3 className="font-title text-title-md font-bold text-light-primary group-hover:text-accent transition-colors">

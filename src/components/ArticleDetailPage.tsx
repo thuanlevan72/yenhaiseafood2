@@ -33,18 +33,10 @@ export const ArticleDetailPage: React.FC<ArticleDetailPageProps> = ({
       <main className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-8 py-5 sm:py-8 w-full flex-1 space-y-8">
         <nav
           aria-label="Breadcrumb"
-          itemScope
-          itemType="https://schema.org/BreadcrumbList"
           className="text-xs sm:text-body-sm text-light-on-surface/70 flex flex-wrap items-center gap-1.5"
         >
-          <span
-            itemProp="itemListElement"
-            itemScope
-            itemType="https://schema.org/ListItem"
-            className="inline-flex items-center"
-          >
+          <span className="inline-flex items-center">
             <a
-              itemProp="item"
               href="/"
               onClick={(e) => {
                 e.preventDefault();
@@ -52,21 +44,14 @@ export const ArticleDetailPage: React.FC<ArticleDetailPageProps> = ({
               }}
               className="hover:text-light-primary font-semibold"
             >
-              <span itemProp="name">Trang chủ Yến Hải</span>
+              <span>Trang chủ Yến Hải</span>
             </a>
-            <meta itemProp="position" content="1" />
           </span>
           <span aria-hidden="true">/</span>
-          <span
-            itemProp="itemListElement"
-            itemScope
-            itemType="https://schema.org/ListItem"
-            className="inline-flex items-center"
-          >
-            <span itemProp="name" className="text-light-primary font-bold">
+          <span className="inline-flex items-center">
+            <span className="text-light-primary font-bold">
               Cẩm Nang Hải Sản
             </span>
-            <meta itemProp="position" content="2" />
           </span>
         </nav>
 
@@ -195,18 +180,10 @@ export const ArticleDetailPage: React.FC<ArticleDetailPageProps> = ({
       {/* Breadcrumb */}
       <nav
         aria-label="Breadcrumb"
-        itemScope
-        itemType="https://schema.org/BreadcrumbList"
         className="text-xs sm:text-body-sm text-light-on-surface/70 flex flex-wrap items-center gap-1.5"
       >
-        <span
-          itemProp="itemListElement"
-          itemScope
-          itemType="https://schema.org/ListItem"
-          className="inline-flex items-center"
-        >
+        <span className="inline-flex items-center">
           <a
-            itemProp="item"
             href="/"
             onClick={(e) => {
               e.preventDefault();
@@ -214,19 +191,12 @@ export const ArticleDetailPage: React.FC<ArticleDetailPageProps> = ({
             }}
             className="hover:text-light-primary font-semibold"
           >
-            <span itemProp="name">Trang chủ Yến Hải</span>
+            <span>Trang chủ Yến Hải</span>
           </a>
-          <meta itemProp="position" content="1" />
         </span>
         <span aria-hidden="true">/</span>
-        <span
-          itemProp="itemListElement"
-          itemScope
-          itemType="https://schema.org/ListItem"
-          className="inline-flex items-center"
-        >
+        <span className="inline-flex items-center">
           <a
-            itemProp="item"
             href="/cam-nang"
             onClick={(e) => {
               e.preventDefault();
@@ -234,31 +204,20 @@ export const ArticleDetailPage: React.FC<ArticleDetailPageProps> = ({
             }}
             className="hover:text-light-primary font-semibold text-ocean-blue"
           >
-            <span itemProp="name">Cẩm Nang Hải Sản</span>
+            <span>Cẩm Nang Hải Sản</span>
           </a>
-          <meta itemProp="position" content="2" />
         </span>
         <span aria-hidden="true">/</span>
-        <span
-          itemProp="itemListElement"
-          itemScope
-          itemType="https://schema.org/ListItem"
-          className="inline-flex items-center min-w-0"
-        >
-          <span itemProp="name" className="text-light-primary font-bold truncate max-w-[240px] sm:max-w-md">
+        <span className="inline-flex items-center min-w-0">
+          <span className="text-light-primary font-bold truncate max-w-[240px] sm:max-w-md">
             {article.title}
           </span>
-          <meta itemProp="position" content="3" />
         </span>
       </nav>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
         {/* Main Article Content */}
-        <article
-          itemScope
-          itemType="https://schema.org/Article"
-          className="lg:col-span-8 bg-white rounded-xl border border-light-outline-variant p-5 sm:p-8 shadow-xs space-y-6 min-w-0"
-        >
+        <article className="lg:col-span-8 bg-white rounded-xl border border-light-outline-variant p-5 sm:p-8 shadow-xs space-y-6 min-w-0">
           <header className="space-y-3">
             <div className="flex flex-wrap items-center gap-2 text-xs font-label text-ocean-blue font-semibold">
               {parentCategory && (
@@ -277,10 +236,7 @@ export const ArticleDetailPage: React.FC<ArticleDetailPageProps> = ({
               <span>• Cập nhật: {article.updatedAt}</span>
             </div>
 
-            <h1
-              itemProp="headline"
-              className="font-headline text-2xl sm:text-3xl font-extrabold text-light-primary leading-snug text-balance"
-            >
+            <h1 className="font-headline text-2xl sm:text-3xl font-extrabold text-light-primary leading-snug text-balance">
               {article.h1}
             </h1>
 
@@ -295,7 +251,6 @@ export const ArticleDetailPage: React.FC<ArticleDetailPageProps> = ({
               src={article.image}
               alt={article.imageAlt}
               title={article.title}
-              itemProp="image"
               width={900}
               height={560}
               loading="eager"
@@ -405,24 +360,20 @@ export const ArticleDetailPage: React.FC<ArticleDetailPageProps> = ({
           </section>
 
           {/* Author E-E-A-T Attribution Box */}
-          <div
-            itemProp="author"
-            itemScope
-            itemType="https://schema.org/Person"
-            className="p-4 sm:p-5 rounded-xl bg-light-surface-container border border-light-outline-variant flex items-start gap-3.5"
-          >
+          <div className="p-4 sm:p-5 rounded-xl bg-light-surface-container border border-light-outline-variant flex items-start gap-3.5">
             <img
               src="/logo.webp"
               alt={SEO_AUTHOR.name}
               width={56}
               height={56}
+              loading="lazy"
               className="w-14 h-14 rounded-full object-cover border border-light-primary/20 shrink-0"
             />
             <div className="min-w-0 space-y-1">
               <span className="text-[11px] font-label uppercase tracking-wider text-ocean-blue font-bold block">
                 Tác giả &amp; Kiểm chứng thực tế tại vựa
               </span>
-              <strong itemProp="name" className="font-headline text-sm sm:text-base text-light-primary block">
+              <strong className="font-headline text-sm sm:text-base text-light-primary block">
                 {SEO_AUTHOR.name} — {SEO_AUTHOR.role}
               </strong>
               <p className="font-body text-xs sm:text-body-sm text-light-on-surface/80 leading-relaxed">

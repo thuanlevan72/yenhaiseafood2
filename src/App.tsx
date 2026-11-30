@@ -195,6 +195,10 @@ export default function App({
     if (descEl) {
       descEl.setAttribute('content', meta.description);
     }
+    const robotsEl = document.querySelector('meta[name="robots"]');
+    if (robotsEl) {
+      robotsEl.setAttribute('content', meta.robots);
+    }
     const ogTitleEl = document.querySelector('meta[property="og:title"]');
     if (ogTitleEl) {
       ogTitleEl.setAttribute('content', meta.title);
@@ -203,15 +207,44 @@ export default function App({
     if (ogDescEl) {
       ogDescEl.setAttribute('content', meta.description);
     }
+    const twTitleEl = document.querySelector('meta[name="twitter:title"]');
+    if (twTitleEl) {
+      twTitleEl.setAttribute('content', meta.title);
+    }
+    const twDescEl = document.querySelector('meta[name="twitter:description"]');
+    if (twDescEl) {
+      twDescEl.setAttribute('content', meta.description);
+    }
     if (typeof window !== 'undefined') {
       const fullCanonical = `${window.location.origin}${meta.canonicalPath}`;
+      const fullImage = `${window.location.origin}${meta.ogImage}`;
       const canonicalEl = document.querySelector('link[rel="canonical"]');
       if (canonicalEl) {
         canonicalEl.setAttribute('href', fullCanonical);
       }
+      const altViEl = document.querySelector('link[rel="alternate"][hreflang="vi-VN"]');
+      if (altViEl) {
+        altViEl.setAttribute('href', fullCanonical);
+      }
+      const altDefEl = document.querySelector('link[rel="alternate"][hreflang="x-default"]');
+      if (altDefEl) {
+        altDefEl.setAttribute('href', fullCanonical);
+      }
       const ogUrlEl = document.querySelector('meta[property="og:url"]');
       if (ogUrlEl) {
         ogUrlEl.setAttribute('content', fullCanonical);
+      }
+      const ogImgEl = document.querySelector('meta[property="og:image"]');
+      if (ogImgEl) {
+        ogImgEl.setAttribute('content', fullImage);
+      }
+      const ogImgAltEl = document.querySelector('meta[property="og:image:alt"]');
+      if (ogImgAltEl) {
+        ogImgAltEl.setAttribute('content', meta.ogImageAlt);
+      }
+      const twImgEl = document.querySelector('meta[name="twitter:image"]');
+      if (twImgEl) {
+        twImgEl.setAttribute('content', fullImage);
       }
       trackPageView(currentPath, meta.title);
     }
@@ -1333,44 +1366,28 @@ export default function App({
         {/* Semantic SEO Breadcrumb Navigation */}
         <nav
           aria-label="Breadcrumb"
-          itemScope
-          itemType="https://schema.org/BreadcrumbList"
           className="mb-5 text-body-sm text-light-on-surface/65 flex flex-wrap items-center gap-1.5"
         >
-          <span
-            itemProp="itemListElement"
-            itemScope
-            itemType="https://schema.org/ListItem"
-            className="inline-flex items-center gap-1"
-          >
+          <span className="inline-flex items-center gap-1">
             <a
-              itemProp="item"
               href="#top"
               title="Trang chủ Hải Sản Yến Hải"
               className="hover:text-light-primary font-semibold"
             >
-              <span itemProp="name">Trang chủ Hải Sản Yến Hải</span>
+              <span>Trang chủ Hải Sản Yến Hải</span>
             </a>
-            <meta itemProp="position" content="1" />
           </span>
           <span>/</span>
-          <span
-            itemProp="itemListElement"
-            itemScope
-            itemType="https://schema.org/ListItem"
-            className="inline-flex items-center gap-1"
-          >
+          <span className="inline-flex items-center gap-1">
             <a
-              itemProp="item"
               href="#catalog"
               title="Hải Sản Biển Hoằng Tiến - Tỉnh Thanh Hóa"
               className="text-light-primary font-bold"
             >
-              <span itemProp="name">
+              <span>
                 Hải Sản Biển {STORE_ADDRESS} ({products.length} mặt hàng)
               </span>
             </a>
-            <meta itemProp="position" content="2" />
           </span>
         </nav>
 
@@ -1697,19 +1714,8 @@ export default function App({
                   key={product.id}
                   id={product.slug || `product-${product.id}`}
                   data-category={product.category}
-                  itemScope
-                  itemType="https://schema.org/Product"
                   className="product-card bg-white rounded-md border border-light-outline-variant overflow-hidden hover:shadow-lg transition-all duration-150 flex flex-col group"
                 >
-                  <meta itemProp="sku" content={product.sku || `YH-SP-0${product.id}`} />
-                  <div
-                    itemProp="brand"
-                    itemScope
-                    itemType="https://schema.org/Brand"
-                  >
-                    <meta itemProp="name" content="Hải Sản Yến Hải" />
-                  </div>
-
                   <figure className="relative w-full h-56 overflow-hidden bg-light-surface-container m-0">
                     <a
                       href={getProductRoutePath(product)}
@@ -1724,7 +1730,6 @@ export default function App({
                         src={product.image}
                         alt={product.seoAlt || product.name}
                         title={product.seoTitle || product.name}
-                        itemProp="image"
                         width={600}
                         height={450}
                         loading={idx < 4 ? 'eager' : 'lazy'}
@@ -1790,26 +1795,14 @@ export default function App({
                     <div>
                       <div className="flex items-center justify-between text-body-sm text-light-on-surface/60 mb-1">
                         <span className="truncate pr-1">{product.subtitle}</span>
-                        <span
-                          itemProp="aggregateRating"
-                          itemScope
-                          itemType="https://schema.org/AggregateRating"
-                          className="text-gold-star font-semibold flex items-center gap-0.5 text-xs tabular-nums shrink-0"
-                        >
-                          <span
-                            className="material-symbols-outlined text-[14px]"
-                            style={{ fontVariationSettings: "'FILL' 1" }}
-                          >
-                            star
+                        <span className="text-emerald-700 font-semibold flex items-center gap-0.5 text-xs shrink-0">
+                          <span className="material-symbols-outlined text-[14px]">
+                            verified
                           </span>{' '}
-                          <span itemProp="ratingValue">{product.rating.toFixed(1)}</span> (
-                          <span itemProp="reviewCount">{product.reviewsCount}</span>)
+                          Loại 1
                         </span>
                       </div>
-                      <h3
-                        itemProp="name"
-                        className="font-title text-title-md text-light-primary font-bold group-hover:text-accent transition-colors"
-                      >
+                      <h3 className="font-title text-title-md text-light-primary font-bold group-hover:text-accent transition-colors">
                         <a
                           href={getProductRoutePath(product)}
                           onClick={(e) => {
@@ -1822,10 +1815,7 @@ export default function App({
                           {product.name}
                         </a>
                       </h3>
-                      <p
-                        itemProp="description"
-                        className="font-body text-body-sm text-light-on-surface/70 mt-1 line-clamp-2"
-                      >
+                      <p className="font-body text-body-sm text-light-on-surface/70 mt-1 line-clamp-2">
                         {product.description}
                       </p>
                       {product.bestDishes && product.bestDishes.length > 0 && (
@@ -1842,18 +1832,7 @@ export default function App({
                       )}
                     </div>
 
-                    <div
-                      itemProp="offers"
-                      itemScope
-                      itemType="https://schema.org/Offer"
-                      className="mt-4 pt-3 border-t border-light-outline-variant"
-                    >
-                      <meta itemProp="priceCurrency" content="VND" />
-                      <meta itemProp="price" content="0" />
-                      <link
-                        itemProp="availability"
-                        href="https://schema.org/InStock"
-                      />
+                    <div className="mt-4 pt-3 border-t border-light-outline-variant">
                       <div className="flex items-baseline justify-between mb-3">
                         <div>
                           <span className="text-accent font-headline text-title-md font-bold">
@@ -1999,16 +1978,8 @@ export default function App({
               return (
                 <article
                   key={vid.id}
-                  itemScope
-                  itemType="https://schema.org/VideoObject"
                   className="bg-white rounded-lg border border-light-outline-variant overflow-hidden shadow-xs hover:shadow-md transition-shadow flex flex-col"
                 >
-                  <meta itemProp="name" content={vid.title} />
-                  <meta itemProp="description" content={vid.description} />
-                  <meta itemProp="thumbnailUrl" content={vid.thumbnailUrl} />
-                  <meta itemProp="contentUrl" content={vid.videoUrl} />
-                  <meta itemProp="uploadDate" content={vid.uploadDate} />
-
                   <div className="relative aspect-[4/3] bg-slate-950 overflow-hidden">
                     <video
                       src={vid.videoUrl}
@@ -2157,58 +2128,47 @@ export default function App({
         >
           {/* Left 5 cols: Verified Customer Reviews */}
           <div className="lg:col-span-5 space-y-4">
-            <div>
-              <span className="text-xs font-label font-bold text-fresh-green uppercase tracking-wider">
-                Khách hàng thực tế phản hồi
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <span className="text-xs font-label font-bold text-fresh-green uppercase tracking-wider">
+                  Khách hàng thực tế phản hồi
+                </span>
+                <h2
+                  id="seoReviewFaqHeading"
+                  className="font-headline text-headline-md text-light-primary font-bold mt-0.5"
+                >
+                  Đánh Giá Về Hải Sản Yến Hải
+                </h2>
+              </div>
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-label text-xs font-bold">
+                <span>★ 5.0</span>
+                <span className="font-normal text-light-on-surface/70">
+                  ({CUSTOMER_REVIEWS.length} phản hồi)
+                </span>
               </span>
-              <h2
-                id="seoReviewFaqHeading"
-                className="font-headline text-headline-md text-light-primary font-bold mt-0.5"
-              >
-                Đánh Giá Về Hải Sản Yến Hải
-              </h2>
             </div>
 
             <div className="space-y-3">
               {CUSTOMER_REVIEWS.map((rev) => (
                 <article
                   key={rev.id}
-                  itemScope
-                  itemType="https://schema.org/Review"
                   className="bg-white p-4 rounded-lg border border-light-outline-variant shadow-xs"
                 >
                   <div className="flex items-center justify-between mb-1.5">
-                    <div
-                      itemProp="author"
-                      itemScope
-                      itemType="https://schema.org/Person"
-                      className="font-label text-label-md font-bold text-light-primary"
-                    >
-                      <span itemProp="name">{rev.author}</span>{' '}
+                    <div className="font-label text-label-md font-bold text-light-primary">
+                      <span>{rev.author}</span>{' '}
                       <span className="font-normal text-xs text-light-on-surface/60">
                         ({rev.location})
                       </span>
                     </div>
-                    <div
-                      itemProp="reviewRating"
-                      itemScope
-                      itemType="https://schema.org/Rating"
-                      className="text-gold-star flex items-center text-xs font-bold"
-                    >
+                    <div className="text-gold-star flex items-center text-xs font-bold">
                       ★★★★★
-                      <meta
-                        itemProp="ratingValue"
-                        content={String(rev.rating)}
-                      />
                     </div>
                   </div>
                   <p className="text-xs font-label text-ocean-blue font-semibold mb-1">
                     Đã mua: {rev.productBought}
                   </p>
-                  <p
-                    itemProp="reviewBody"
-                    className="font-body text-body-sm text-light-on-surface/80 leading-relaxed"
-                  >
+                  <p className="font-body text-body-sm text-light-on-surface/80 leading-relaxed">
                     &ldquo;{rev.comment}&rdquo;
                   </p>
                 </article>
@@ -2216,12 +2176,8 @@ export default function App({
             </div>
           </div>
 
-          {/* Right 7 cols: Semantic FAQPage Microdata */}
-          <div
-            itemScope
-            itemType="https://schema.org/FAQPage"
-            className="lg:col-span-7 space-y-4"
-          >
+          {/* Right 7 cols: FAQ */}
+          <div className="lg:col-span-7 space-y-4">
             <div>
               <span className="text-xs font-label font-bold text-ocean-blue uppercase tracking-wider">
                 Giải đáp thắc mắc &amp; Chính sách vận chuyển
@@ -2235,27 +2191,16 @@ export default function App({
               {SEO_FAQS.map((faq) => (
                 <div
                   key={faq.question}
-                  itemScope
-                  itemProp="mainEntity"
-                  itemType="https://schema.org/Question"
                   className="bg-white p-4 rounded-lg border border-light-outline-variant shadow-xs"
                 >
-                  <h3
-                    itemProp="name"
-                    className="font-title text-title-sm font-bold text-light-primary flex items-start gap-2"
-                  >
+                  <h3 className="font-title text-title-sm font-bold text-light-primary flex items-start gap-2">
                     <span className="material-symbols-outlined text-accent text-[18px] shrink-0 mt-0.5">
                       help
                     </span>
                     <span>{faq.question}</span>
                   </h3>
-                  <div
-                    itemScope
-                    itemProp="acceptedAnswer"
-                    itemType="https://schema.org/Answer"
-                    className="mt-1.5 pl-6 font-body text-body-sm text-light-on-surface/75 leading-relaxed"
-                  >
-                    <p itemProp="text">{faq.answer}</p>
+                  <div className="mt-1.5 pl-6 font-body text-body-sm text-light-on-surface/75 leading-relaxed">
+                    <p>{faq.answer}</p>
                   </div>
                 </div>
               ))}
@@ -2359,8 +2304,6 @@ export default function App({
         <section
           id="mapSection"
           aria-labelledby="mapSectionHeading"
-          itemScope
-          itemType="https://schema.org/Place"
           className="mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-light-outline-variant"
         >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5 sm:mb-6">
@@ -2373,7 +2316,6 @@ export default function App({
               </span>
               <h2
                 id="mapSectionHeading"
-                itemProp="name"
                 className="font-headline text-[19px] leading-snug sm:text-headline-md text-light-primary font-bold mt-1 text-balance"
               >
                 Bản Đồ Vị Trí: Gần Trường Tiểu Học Xã Hoằng Trường — {STORE_ADDRESS}
@@ -2417,12 +2359,7 @@ export default function App({
                   <span>Mở cửa đón khách &amp; đóng hàng: 05:30 – 22:00</span>
                 </div>
 
-                <div
-                  itemProp="address"
-                  itemScope
-                  itemType="https://schema.org/PostalAddress"
-                  className="space-y-3"
-                >
+                <div className="space-y-3">
                   <div className="p-3 sm:p-3.5 rounded-lg bg-light-surface-container border border-light-outline-variant">
                     <span className="block text-[11px] font-label font-bold uppercase tracking-wider text-ocean-blue">
                       Điểm mốc định vị trên bản đồ
@@ -2431,9 +2368,9 @@ export default function App({
                       Gần Trường Tiểu học xã Hoằng Trường
                     </p>
                     <p className="font-body text-body-sm text-light-on-surface/80 mt-1">
-                      <span itemProp="streetAddress">Thôn Trường Phúc, Xã Hoằng Tiến</span>,{' '}
-                      <span itemProp="addressLocality">Huyện Hoằng Hóa</span>,{' '}
-                      <span itemProp="addressRegion">Tỉnh Thanh Hóa</span>
+                      <span>Thôn Trường Phúc, Xã Hoằng Tiến</span>,{' '}
+                      <span>Huyện Hoằng Hóa</span>,{' '}
+                      <span>Tỉnh Thanh Hóa</span>
                     </p>
                   </div>
 
@@ -2676,6 +2613,7 @@ export default function App({
                   alt="Logo Hải Sản Yến Hải"
                   width={40}
                   height={40}
+                  loading="lazy"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover scale-[1.16]"
                 />
@@ -2697,9 +2635,9 @@ export default function App({
 
           {/* Pillar Categories & Guides */}
           <div className="space-y-3">
-            <h3 className="font-headline text-label-lg font-bold text-white uppercase tracking-wider">
+            <h2 className="font-headline text-label-lg font-bold text-white uppercase tracking-wider">
               Danh Mục &amp; Cẩm Nang
-            </h3>
+            </h2>
             <ul className="space-y-2 text-body-sm text-white/80">
               <li>
                 <a
@@ -2762,9 +2700,9 @@ export default function App({
 
           {/* Multi-Channel Contact */}
           <div className="space-y-3">
-            <h3 className="font-headline text-label-lg font-bold text-white uppercase tracking-wider">
+            <h2 className="font-headline text-label-lg font-bold text-white uppercase tracking-wider">
               Thông Tin Liên Hệ &amp; Địa Chỉ
-            </h3>
+            </h2>
             <ul className="space-y-2 text-body-sm text-white/80">
               <li className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-fresh-green text-[18px]">
@@ -2832,9 +2770,9 @@ export default function App({
 
           {/* Payment & Assurance */}
           <div className="space-y-3">
-            <h3 className="font-headline text-label-lg font-bold text-white uppercase tracking-wider">
+            <h2 className="font-headline text-label-lg font-bold text-white uppercase tracking-wider">
               Hình Thức Thanh Toán
-            </h3>
+            </h2>
             <p className="font-body text-body-sm text-white/70">
               Hỗ trợ nhận hàng kiểm tra mới thanh toán (COD), chuyển khoản ngân hàng, hoặc quét mã VietQR tiện lợi.
             </p>

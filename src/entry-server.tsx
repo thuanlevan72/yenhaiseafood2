@@ -15,6 +15,7 @@ import {
   STORE_PHONE_DISPLAY,
   STORE_FACEBOOK_URL,
   STORE_ZALO_URL,
+  STORE_GOOGLE_MAPS_DIRECT_URL,
   STORE_LOGO_WEBP,
   HERO_BG_IMAGE,
   extractSlugFromPathname,
@@ -34,9 +35,36 @@ export function renderAppHtml(
   products: Product[] = PRODUCTS,
   pathname = '/'
 ): string {
-  return renderToString(
+  const html = renderToString(
     <App initialProducts={products} initialPath={pathname} />
   );
+  return html.replace(/<link\s+rel="preload"\s+as="image"[^>]*\/?>/gi, '');
+}
+
+function buildProductOffer(product: Product, itemUrl: string, includeTelephone = false) {
+  const hasNumericPrice =
+    product.showPrice === true && typeof product.price === 'number' && product.price > 0;
+
+  return {
+    '@type': 'Offer',
+    url: itemUrl,
+    ...(hasNumericPrice
+      ? {
+          price: String(product.price),
+          priceCurrency: 'VND'
+        }
+      : {}),
+    description: `Báo giá theo ngày (Giá: Liên hệ qua Hotline/Zalo ${STORE_PHONE_DISPLAY})`,
+    itemCondition: 'https://schema.org/NewCondition',
+    availability: 'https://schema.org/InStock',
+    seller: {
+      '@type': 'Organization',
+      name: 'Hải Sản Yến Hải',
+      ...(includeTelephone
+        ? { telephone: `+84${STORE_PHONE.replace(/^0/, '')}` }
+        : {})
+    }
+  };
 }
 
 function resolveOrigin(appUrl = ''): string {
@@ -93,41 +121,7 @@ export function buildProductDetailJsonLd(
       name: 'Hải Sản Yến Hải'
     },
     category: categoryLabel,
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: String(product.rating),
-      bestRating: '5',
-      worstRating: '1',
-      reviewCount: String(product.reviewsCount)
-    },
-    review: CUSTOMER_REVIEWS.map((r) => ({
-      '@type': 'Review',
-      author: {
-        '@type': 'Person',
-        name: r.author
-      },
-      datePublished: r.datePublished,
-      reviewBody: r.comment,
-      reviewRating: {
-        '@type': 'Rating',
-        ratingValue: String(r.rating),
-        bestRating: '5'
-      }
-    })),
-    offers: {
-      '@type': 'Offer',
-      url: fullUrl,
-      price: '0',
-      priceCurrency: 'VND',
-      description: `Giá: Liên hệ trực tiếp qua Hotline/Zalo ${STORE_PHONE_DISPLAY}`,
-      itemCondition: 'https://schema.org/NewCondition',
-      availability: 'https://schema.org/InStock',
-      seller: {
-        '@type': 'Organization',
-        name: 'Hải Sản Yến Hải',
-        telephone: `+84${STORE_PHONE.replace(/^0/, '')}`
-      }
-    }
+    offers: buildProductOffer(product, fullUrl, true)
   };
 
   if (product.videoUrl) {
@@ -413,26 +407,7 @@ export function buildStoreJsonLd(
             : p.category === 'frozen'
             ? 'Hải Sản Đông Lạnh'
             : 'Hải Sản Khô',
-        aggregateRating: {
-          '@type': 'AggregateRating',
-          ratingValue: String(p.rating),
-          bestRating: '5',
-          worstRating: '1',
-          reviewCount: String(p.reviewsCount)
-        },
-        offers: {
-          '@type': 'Offer',
-          url: itemUrl,
-          price: '0',
-          priceCurrency: 'VND',
-          description: `Giá: Liên hệ trực tiếp qua Hotline/Zalo ${STORE_PHONE_DISPLAY}`,
-          itemCondition: 'https://schema.org/NewCondition',
-          availability: 'https://schema.org/InStock',
-          seller: {
-            '@type': 'Organization',
-            name: 'Hải Sản Yến Hải'
-          }
-        }
+        offers: buildProductOffer(p, itemUrl, false)
       }
     };
   });
@@ -451,6 +426,21 @@ export function buildStoreJsonLd(
     }
   }));
 
+  const storeImages = Array.from(
+    new Set([
+      `${originForIds}${HERO_BG_IMAGE}`,
+      ...products.map((p) => `${originForIds}${p.image}`)
+    ])
+  );
+
+  const avgStoreRating =
+    CUSTOMER_REVIEWS.length > 0
+      ? (
+          CUSTOMER_REVIEWS.reduce((sum, r) => sum + r.rating, 0) /
+          CUSTOMER_REVIEWS.length
+        ).toFixed(1)
+      : '5.0';
+
   const schema = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -466,19 +456,15 @@ export function buildStoreJsonLd(
         logo: `${originForIds}${STORE_LOGO_WEBP}`,
         telephone: `+84${STORE_PHONE.replace(/^0/, '')}`,
         sameAs: [STORE_FACEBOOK_URL, STORE_ZALO_URL],
-        priceRange: 'Giá: Liên hệ',
+        priceRange: '$$',
         openingHours: 'Mo-Su 05:30-22:00',
-        hasMap:
-          'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4462.189218912266!2d105.94396553823036!3d19.872130916226837!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31365b42bdaaaaab%3A0x1824cd045891010!2zVHLGsOG7nW5nIFRp4buDdSBo4buNYyBIb-G6sW5nIFRyxrDhu51uZw!5e0!3m2!1svi!2s!4v1794905171675!5m2!1svi!2s',
+        hasMap: STORE_GOOGLE_MAPS_DIRECT_URL,
         geo: {
           '@type': 'GeoCoordinates',
           latitude: 19.8721309,
           longitude: 105.9439655
         },
-        image: [
-          `${originForIds}${HERO_BG_IMAGE}`,
-          ...products.map((p) => `${baseUrl}${p.image}`)
-        ],
+        image: storeImages,
         address: {
           '@type': 'PostalAddress',
           streetAddress: 'Thôn Trường Phúc, Xã Hoằng Tiến',
@@ -487,26 +473,31 @@ export function buildStoreJsonLd(
           postalCode: '440000',
           addressCountry: 'VN'
         },
-        aggregateRating: {
-          '@type': 'AggregateRating',
-          ratingValue: '4.9',
-          bestRating: '5',
-          reviewCount: '1392'
-        },
-        review: CUSTOMER_REVIEWS.map((r) => ({
-          '@type': 'Review',
-          author: {
-            '@type': 'Person',
-            name: r.author
-          },
-          datePublished: r.datePublished,
-          reviewBody: r.comment,
-          reviewRating: {
-            '@type': 'Rating',
-            ratingValue: String(r.rating),
-            bestRating: '5'
-          }
-        })),
+        ...(CUSTOMER_REVIEWS.length > 0
+          ? {
+              aggregateRating: {
+                '@type': 'AggregateRating',
+                ratingValue: avgStoreRating,
+                bestRating: '5',
+                worstRating: '1',
+                reviewCount: String(CUSTOMER_REVIEWS.length)
+              },
+              review: CUSTOMER_REVIEWS.map((r) => ({
+                '@type': 'Review',
+                author: {
+                  '@type': 'Person',
+                  name: r.author
+                },
+                datePublished: r.datePublished,
+                reviewBody: r.comment,
+                reviewRating: {
+                  '@type': 'Rating',
+                  ratingValue: String(r.rating),
+                  bestRating: '5'
+                }
+              }))
+            }
+          : {}),
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
           name: 'Danh Mục Hải Sản Yến Hải Hôm Nay',

@@ -311,8 +311,6 @@ export const MobileBioStoreView: React.FC<MobileBioStoreViewProps> = ({
             <article
               key={product.id}
               data-cat={product.category}
-              itemScope
-              itemType="https://schema.org/Product"
               className="mob-card bg-white rounded-lg border border-light-outline-variant p-3 shadow-sm flex gap-3"
             >
               <a
@@ -350,10 +348,7 @@ export const MobileBioStoreView: React.FC<MobileBioStoreViewProps> = ({
                   >
                     {product.mobileKicker}
                   </span>
-                  <h3
-                    itemProp="name"
-                    className="font-title text-title-sm font-bold text-light-primary truncate"
-                  >
+                  <h3 className="font-title text-title-sm font-bold text-light-primary truncate">
                     <a
                       href={getProductRoutePath(product)}
                       onClick={(e) => {

@@ -220,10 +220,18 @@ test('cart calculations, phone validation, and Zalo order summary', () => {
   assert.ok(msg.includes('0356.136.859'));
 });
 
-test('All 17 routes enforce strict SEO meta lengths (<title> 45-60 chars, description 140-160 chars), single <h1>, valid JSON-LD, GA4/GSC injection, and complete sitemap', async () => {
+test('All 17 routes enforce strict SEO meta lengths, single <h1>, sequential headings, clean JSON-LD (no price:0, no fake counts, deduplicated Store.image, $$ priceRange, non-embed hasMap), hreflang, single preload, and zero Microdata', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const { CUSTOMER_REVIEWS, HERO_BG_IMAGE } = await import('./store-logic');
   const { buildPageSeoMeta, buildSitemapXml, injectSeoAndSsrIntoHtml } =
     await import('./seo-meta');
   const { renderAppHtml, buildPageJsonLd } = await import('../entry-server');
+
+  const indexHtmlTemplate = fs.readFileSync(
+    path.resolve(process.cwd(), 'index.html'),
+    'utf-8'
+  );
 
   const allRoutes: string[] = [
     '/',
@@ -255,15 +263,105 @@ test('All 17 routes enforce strict SEO meta lengths (<title> 45-60 chars, descri
       `Expected strictly 1 <h1> on route ${route}, found ${h1Matches.length}`
     );
 
-    const jsonLd = JSON.parse(
-      buildPageJsonLd(PRODUCTS, route, 'https://yenhaiseafood.vercel.app')
+    // Zero duplicate Microdata attributes
+    assert.equal(
+      /item(?:Scope|Type|Prop|scope|type|prop)\s*=/i.test(html),
+      false,
+      `Found residual Microdata attribute on ${route}`
     );
+
+    // Zero React-hoisted image preloads inside #root
+    assert.equal(
+      /<link[^>]*rel=["']preload["'][^>]*>/i.test(html),
+      false,
+      `Found residual <link rel="preload"> inside #root on ${route}`
+    );
+
+    // Heading hierarchy check (no skipped levels like h1 -> h3 or h4+)
+    const headingLevels = Array.from(html.matchAll(/<h([1-6])[\s>]/gi)).map((m) =>
+      Number(m[1])
+    );
+    assert.equal(headingLevels[0], 1, `First heading on ${route} must be h1`);
+    for (let i = 1; i < headingLevels.length; i++) {
+      assert.ok(
+        headingLevels[i] <= headingLevels[i - 1] + 1,
+        `Heading level skipped from h${headingLevels[i - 1]} to h${headingLevels[i]} on ${route}`
+      );
+    }
+
+    const jsonLdRaw = buildPageJsonLd(
+      PRODUCTS,
+      route,
+      'https://yenhaiseafood.vercel.app'
+    );
+    assert.equal(
+      /"price":\s*"0"/.test(jsonLdRaw),
+      false,
+      `Found price: "0" in JSON-LD on ${route}`
+    );
+    assert.equal(
+      jsonLdRaw.includes('1392'),
+      false,
+      `Found unverified reviewCount 1392 in JSON-LD on ${route}`
+    );
+
+    const jsonLd = JSON.parse(jsonLdRaw);
     assert.ok(Array.isArray(jsonLd['@graph']));
     assert.ok(
       jsonLd['@graph'].some((n: { '@type': string }) => n['@type'] === 'WebSite'),
       `Missing WebSite schema on ${route}`
     );
+
+    const fullHtml = injectSeoAndSsrIntoHtml({
+      template: indexHtmlTemplate,
+      meta,
+      baseUrl: 'https://yenhaiseafood.vercel.app',
+      jsonLd: jsonLdRaw,
+      appHtml: html,
+      products: PRODUCTS,
+      pathname: route
+    });
+    assert.equal(
+      /<meta[^>]+name=["'](?:keywords|geo\.[^"']+|ICBM)["']/i.test(fullHtml),
+      false,
+      `Found deprecated keywords or geo meta tag on ${route}`
+    );
+    const expectedCanonical = `https://yenhaiseafood.vercel.app${route}`;
+    assert.ok(
+      fullHtml.includes(`<link rel="alternate" hreflang="vi-VN" href="${expectedCanonical}" />`),
+      `Missing hreflang="vi-VN" on ${route}`
+    );
+    assert.ok(
+      fullHtml.includes(`<link rel="alternate" hreflang="x-default" href="${expectedCanonical}" />`),
+      `Missing hreflang="x-default" on ${route}`
+    );
+    const preloadLinks = fullHtml.match(/<link[^>]+rel=["']preload["'][^>]*>/gi) || [];
+    assert.equal(
+      preloadLinks.length,
+      1,
+      `Expected strictly 1 preload link in document on ${route}, found ${preloadLinks.length}`
+    );
+    assert.ok(
+      preloadLinks[0].includes(`href="${meta.ogImage}"`),
+      `Expected preload link on ${route} to target ${meta.ogImage}, got ${preloadLinks[0]}`
+    );
   }
+
+  // Verify Homepage Store schema specifics
+  const homeSchema = JSON.parse(
+    buildPageJsonLd(PRODUCTS, '/', 'https://yenhaiseafood.vercel.app')
+  );
+  const storeNode = homeSchema['@graph'].find(
+    (n: { '@type': string }) => n['@type'] === 'Store'
+  );
+  assert.ok(storeNode);
+  assert.equal(storeNode.priceRange, '$$');
+  assert.equal(storeNode.hasMap.includes('/maps/embed'), false);
+  assert.ok(storeNode.hasMap.startsWith('https://www.google.com/maps/search/'));
+  assert.equal(new Set(storeNode.image).size, storeNode.image.length);
+  assert.ok(storeNode.image.includes(`https://yenhaiseafood.vercel.app${HERO_BG_IMAGE}`));
+  assert.equal(storeNode.aggregateRating.reviewCount, String(CUSTOMER_REVIEWS.length));
+  assert.equal(storeNode.review.length, CUSTOMER_REVIEWS.length);
 
   // Verify category schema
   const catSchema = JSON.parse(
@@ -291,8 +389,7 @@ test('All 17 routes enforce strict SEO meta lengths (<title> 45-60 chars, descri
   // Verify GA4 + GSC injection into <!--seo-tracking-->
   const metaHome = buildPageSeoMeta(PRODUCTS, '/');
   const injectedWithTracking = injectSeoAndSsrIntoHtml({
-    template:
-      '<html><head><title>x</title><meta name="description" content="x" /><meta name="keywords" content="x" /><meta name="robots" content="x" /><meta property="og:type" content="website" /><meta property="og:url" content="/" /><link rel="canonical" href="/" /><meta property="og:title" content="x" /><meta property="og:description" content="x" /><meta property="og:image" content="x" /><meta property="og:image:alt" content="x" /><meta name="twitter:title" content="x" /><meta name="twitter:description" content="x" /><meta name="twitter:image" content="x" /><!--seo-tracking--><script id="schema-jsonld" type="application/ld+json"></script></head><body><div id="root"></div><!--ssr-end--></body></html>',
+    template: indexHtmlTemplate,
     meta: metaHome,
     baseUrl: 'https://yenhaiseafood.vercel.app',
     jsonLd: '{}',
@@ -303,7 +400,9 @@ test('All 17 routes enforce strict SEO meta lengths (<title> 45-60 chars, descri
     gscToken: 'verify-token-abc'
   });
   assert.ok(injectedWithTracking.includes('gtag/js?id=G-TEST123456'));
-  assert.ok(injectedWithTracking.includes('name="google-site-verification" content="verify-token-abc"'));
+  assert.ok(
+    injectedWithTracking.includes('name="google-site-verification" content="verify-token-abc"')
+  );
 
   // Verify all 17 routes in sitemap.xml
   const sitemap = buildSitemapXml(PRODUCTS, 'https://yenhaiseafood.vercel.app');
