@@ -23,7 +23,8 @@ import {
   resolvePermanentRedirect,
   getCategoryRoutePath,
   getArticleRoutePath,
-  getProductRoutePath
+  getProductRoutePath,
+  getProductReviewStats
 } from './store-logic';
 
 test('catalog loads all 9 WebP seafood products and 6 real videos with detailed fields, showPrice: false, and empty INITIAL_CART', () => {
@@ -52,6 +53,10 @@ test('catalog loads all 9 WebP seafood products and 6 real videos with detailed 
     assert.ok(product.storageGuide && product.storageGuide.length > 5);
     assert.ok(Array.isArray(product.highlights) && product.highlights.length >= 3);
     assert.ok(Array.isArray(product.bestDishes) && product.bestDishes.length >= 3);
+
+    const verifiedStats = getProductReviewStats(product.id);
+    assert.equal(product.rating, verifiedStats.rating);
+    assert.equal(product.reviewsCount, verifiedStats.reviewsCount);
   }
 
   for (const video of REAL_VIDEOS) {
@@ -95,6 +100,8 @@ test('parseAndValidateProductsJson validates JSON and defaults to Giá: Liên h�
   assert.equal(res.products?.[0].name, 'Nõn Tôm Biển Hấp Bóc Sẵn');
   assert.equal(res.products?.[0].showPrice, false);
   assert.equal(res.products?.[0].priceText, 'Giá: Liên hệ');
+  assert.equal(res.products?.[0].reviewsCount, 0);
+  assert.equal(res.products?.[0].rating, 0);
   assert.ok(res.products?.[0].videoUrl?.endsWith('.mp4'));
 
   const invalidRes = parseAndValidateProductsJson('{"not": "an array"}');
@@ -220,7 +227,7 @@ test('cart calculations, phone validation, and Zalo order summary', () => {
   assert.ok(msg.includes('0356.136.859'));
 });
 
-test('All 17 routes enforce strict SEO meta lengths, single <h1>, sequential headings, clean JSON-LD (no price:0, no fake counts, deduplicated Store.image, $$ priceRange, non-embed hasMap), hreflang, single preload, and zero Microdata', async () => {
+test('All 17 routes enforce strict SEO meta lengths, single <h1>, sequential headings, clean JSON-LD (no price:0, no fake counts, deduplicated Store.image, $$ priceRange, non-embed hasMap), zero hreflang for single-language site, single preload, and zero Microdata', async () => {
   const fs = await import('node:fs');
   const path = await import('node:path');
   const { CUSTOMER_REVIEWS, HERO_BG_IMAGE } = await import('./store-logic');
@@ -328,12 +335,13 @@ test('All 17 routes enforce strict SEO meta lengths, single <h1>, sequential hea
     );
     const expectedCanonical = `https://yenhaiseafood.vercel.app${route}`;
     assert.ok(
-      fullHtml.includes(`<link rel="alternate" hreflang="vi-VN" href="${expectedCanonical}" />`),
-      `Missing hreflang="vi-VN" on ${route}`
+      fullHtml.includes(`<link rel="canonical" href="${expectedCanonical}" />`),
+      `Missing matching canonical link on ${route}`
     );
-    assert.ok(
-      fullHtml.includes(`<link rel="alternate" hreflang="x-default" href="${expectedCanonical}" />`),
-      `Missing hreflang="x-default" on ${route}`
+    assert.equal(
+      /<link[^>]*hreflang=/i.test(fullHtml),
+      false,
+      `Found unnecessary hreflang link on single-language route ${route}`
     );
     const preloadLinks = fullHtml.match(/<link[^>]+rel=["']preload["'][^>]*>/gi) || [];
     assert.equal(

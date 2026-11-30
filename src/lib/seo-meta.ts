@@ -355,28 +355,10 @@ export function injectSeoAndSsrIntoHtml(options: {
     /<link\s+rel="canonical"[\s\S]*?\/>/,
     `<link rel="canonical" href="${escapeHtmlAttr(fullCanonicalUrl)}" />`
   );
-  if (/<link\s+rel="alternate"\s+hreflang="vi-VN"[\s\S]*?\/>/.test(html)) {
-    html = html.replace(
-      /<link\s+rel="alternate"\s+hreflang="vi-VN"[\s\S]*?\/>/,
-      `<link rel="alternate" hreflang="vi-VN" href="${escapeHtmlAttr(fullCanonicalUrl)}" />`
-    );
-  } else {
-    html = html.replace(
-      /<link\s+rel="canonical"[\s\S]*?\/>/,
-      `<link rel="canonical" href="${escapeHtmlAttr(fullCanonicalUrl)}" />\n    <link rel="alternate" hreflang="vi-VN" href="${escapeHtmlAttr(fullCanonicalUrl)}" />`
-    );
-  }
-  if (/<link\s+rel="alternate"\s+hreflang="x-default"[\s\S]*?\/>/.test(html)) {
-    html = html.replace(
-      /<link\s+rel="alternate"\s+hreflang="x-default"[\s\S]*?\/>/,
-      `<link rel="alternate" hreflang="x-default" href="${escapeHtmlAttr(fullCanonicalUrl)}" />`
-    );
-  } else {
-    html = html.replace(
-      /<link\s+rel="alternate"\s+hreflang="vi-VN"[\s\S]*?\/>/,
-      `<link rel="alternate" hreflang="vi-VN" href="${escapeHtmlAttr(fullCanonicalUrl)}" />\n    <link rel="alternate" hreflang="x-default" href="${escapeHtmlAttr(fullCanonicalUrl)}" />`
-    );
-  }
+  html = html.replace(
+    /<link\s+rel="alternate"\s+hreflang=["'][^"']+["'][\s\S]*?\/>\s*/gi,
+    ''
+  );
   html = html.replace(
     /<meta\s+property="og:title"[\s\S]*?\/>/,
     `<meta property="og:title" content="${escapeHtmlAttr(meta.title)}" />`

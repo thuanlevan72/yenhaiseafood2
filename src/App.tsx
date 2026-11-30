@@ -222,14 +222,6 @@ export default function App({
       if (canonicalEl) {
         canonicalEl.setAttribute('href', fullCanonical);
       }
-      const altViEl = document.querySelector('link[rel="alternate"][hreflang="vi-VN"]');
-      if (altViEl) {
-        altViEl.setAttribute('href', fullCanonical);
-      }
-      const altDefEl = document.querySelector('link[rel="alternate"][hreflang="x-default"]');
-      if (altDefEl) {
-        altDefEl.setAttribute('href', fullCanonical);
-      }
       const ogUrlEl = document.querySelector('meta[property="og:url"]');
       if (ogUrlEl) {
         ogUrlEl.setAttribute('content', fullCanonical);
@@ -2582,7 +2574,9 @@ export default function App({
         id="toastNotification"
         role="status"
         aria-live="polite"
-        className={`fixed top-4 left-3 right-3 sm:left-auto sm:top-5 sm:right-5 sm:max-w-sm z-50 bg-light-primary text-white px-4 py-3 rounded-lg shadow-xl border border-white/20 flex items-center gap-3 transition-all duration-300 ${
+        className={`fixed top-4 left-3 right-3 sm:top-5 sm:max-w-sm z-50 bg-light-primary text-white px-4 py-3 rounded-lg shadow-xl border border-white/20 flex items-center gap-3 transition-all duration-300 ${
+          isCartOpen ? 'sm:left-5 sm:right-auto' : 'sm:left-auto sm:right-5'
+        } ${
           toastMessage
             ? 'translate-y-0 opacity-100'
             : 'translate-y-[-100px] opacity-0 pointer-events-none'

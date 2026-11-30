@@ -161,6 +161,7 @@ export interface CustomerReviewItem {
   author: string;
   location: string;
   productBought: string;
+  productIds?: number[];
   rating: number;
   datePublished: string;
   comment: string;
@@ -399,6 +400,7 @@ export const CUSTOMER_REVIEWS: CustomerReviewItem[] = [
     author: 'Chị Minh Thư',
     location: 'TP. Thanh Hóa',
     productBought: 'Bề Bề (Tôm Tít) Bóc Nõn Full Trứng & Nõn Tôm Biển',
+    productIds: [4, 5],
     rating: 5,
     datePublished: '2026-11-10',
     comment:
@@ -409,6 +411,7 @@ export const CUSTOMER_REVIEWS: CustomerReviewItem[] = [
     author: 'Anh Hoàng Nam',
     location: 'Hà Nội',
     productBought: 'Mực Ống Biển Tươi Cấp Đông & Tôm Biển Đóng Hộp',
+    productIds: [1, 6],
     rating: 5,
     datePublished: '2026-11-12',
     comment:
@@ -419,12 +422,28 @@ export const CUSTOMER_REVIEWS: CustomerReviewItem[] = [
     author: 'Cô Ngọc Lan',
     location: 'Hoằng Hóa, Thanh Hóa',
     productBought: 'Cá Thu Phấn Tươi Cắt Khoanh & Cá Khô Rút Xương',
+    productIds: [2, 7],
     rating: 5,
     datePublished: '2026-11-14',
     comment:
       'Cá thu phấn khoanh giữa đặc thịt, hồng tươi, chiên sốt cà cho các cháu ăn yên tâm vì không có xương dăm. Cá khô rút xương phơi nắng biển Hoằng Tiến thơm dẻo, vị vừa vặn.'
   }
 ];
+
+export function getProductReviewStats(
+  productId: number,
+  reviews: CustomerReviewItem[] = CUSTOMER_REVIEWS
+): { rating: number; reviewsCount: number } {
+  const matched = reviews.filter((r) => r.productIds?.includes(productId));
+  if (matched.length === 0) {
+    return { rating: 0, reviewsCount: 0 };
+  }
+  const avg = matched.reduce((sum, r) => sum + r.rating, 0) / matched.length;
+  return {
+    rating: Number(avg.toFixed(1)),
+    reviewsCount: matched.length
+  };
+}
 
 export const FREE_SHIPPING_THRESHOLD = 1000000;
 export const STANDARD_SHIPPING_FEE = 0;
@@ -500,8 +519,11 @@ export function parseAndValidateProductsJson(jsonText: string): {
           ? raw.category
           : 'fresh';
 
+      const productId = Number(raw.id) || i + 1;
+      const verifiedStats = getProductReviewStats(productId);
+
       normalized.push({
-        id: Number(raw.id) || i + 1,
+        id: productId,
         slug: raw.slug || `san-pham-${i + 1}`,
         sku: raw.sku || `YH-SP-0${i + 1}`,
         name: raw.name,
@@ -548,8 +570,14 @@ export function parseAndValidateProductsJson(jsonText: string): {
         mobileKicker: raw.mobileKicker || 'Bao tươi ngon',
         mobileKickerColor: raw.mobileKickerColor || 'text-accent',
         subtitle: raw.subtitle || 'Tuyển chọn loại 1 tại vựa Yến Hải',
-        rating: Number(raw.rating) || 5.0,
-        reviewsCount: Number(raw.reviewsCount) || 88,
+        rating:
+          raw.rating !== undefined && Number.isFinite(Number(raw.rating))
+            ? Number(raw.rating)
+            : verifiedStats.rating,
+        reviewsCount:
+          raw.reviewsCount !== undefined && Number.isFinite(Number(raw.reviewsCount))
+            ? Number(raw.reviewsCount)
+            : verifiedStats.reviewsCount,
         description:
           raw.description ||
           'Hải sản tuyển chọn loại 1 tại vựa Hải Sản Yến Hải xã Hoằng Tiến tỉnh Thanh Hóa, cam kết bao tươi ngon 1 đổi 1.',
@@ -701,7 +729,12 @@ export function filterAndSortProducts(
   } else if (options.sortBy === 'price-desc') {
     sorted.sort((a, b) => b.price - a.price || a.featuredOrder - b.featuredOrder);
   } else if (options.sortBy === 'rating-desc') {
-    sorted.sort((a, b) => b.rating - a.rating || b.reviewsCount - a.reviewsCount);
+    sorted.sort(
+      (a, b) =>
+        b.rating - a.rating ||
+        b.reviewsCount - a.reviewsCount ||
+        a.featuredOrder - b.featuredOrder
+    );
   } else {
     sorted.sort((a, b) => a.featuredOrder - b.featuredOrder);
   }

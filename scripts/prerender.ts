@@ -47,6 +47,13 @@ function renderRouteIntoFile(options: {
 
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   fs.writeFileSync(outFile, html, 'utf-8');
+
+  const normalizedRoute = routePath.replace(/^\/+|\/+$/g, '');
+  if (normalizedRoute) {
+    const cleanHtmlFile = path.resolve(distDir, `${normalizedRoute}.html`);
+    fs.mkdirSync(path.dirname(cleanHtmlFile), { recursive: true });
+    fs.writeFileSync(cleanHtmlFile, html, 'utf-8');
+  }
 }
 
 function prerenderDist() {
@@ -74,7 +81,7 @@ function prerenderDist() {
     gscToken
   });
 
-  // 2. Prerender Category Landing Pages (/danh-muc/<slug>/index.html)
+  // 2. Prerender Category Landing Pages (/danh-muc/<slug>.html & /index.html)
   for (const cat of CATEGORY_PAGES) {
     const routePath = getCategoryRoutePath(cat.id);
     renderRouteIntoFile({
@@ -87,7 +94,7 @@ function prerenderDist() {
     });
   }
 
-  // 3. Prerender Articles Hub (/cam-nang/index.html)
+  // 3. Prerender Articles Hub (/cam-nang.html & /cam-nang/index.html)
   renderRouteIntoFile({
     template,
     routePath: '/cam-nang',
@@ -97,7 +104,7 @@ function prerenderDist() {
     gscToken
   });
 
-  // 4. Prerender Every Guide Article (/cam-nang/<slug>/index.html)
+  // 4. Prerender Every Guide Article (/cam-nang/<slug>.html & /index.html)
   for (const article of SEO_ARTICLES) {
     const routePath = getArticleRoutePath(article);
     renderRouteIntoFile({
@@ -110,7 +117,7 @@ function prerenderDist() {
     });
   }
 
-  // 5. Prerender Dedicated Real-DOM Static HTML Page for Every Product (/san-pham/<slug>/index.html)
+  // 5. Prerender Dedicated Real-DOM Static HTML Page for Every Product (/san-pham/<slug>.html & /index.html)
   for (const product of PRODUCTS) {
     const routePath = getProductRoutePath(product);
     renderRouteIntoFile({
@@ -122,6 +129,23 @@ function prerenderDist() {
       gscToken
     });
   }
+
+  // 5b. Prerender clean 404 page with noindex for unknown routes on static hosts
+  const notFoundMeta = buildPageSeoMeta(PRODUCTS, '/san-pham/khong-ton-tai');
+  const notFoundJsonLd = buildPageJsonLd(PRODUCTS, '/san-pham/khong-ton-tai', baseUrl);
+  const notFoundAppHtml = renderAppHtml(PRODUCTS, '/san-pham/khong-ton-tai');
+  const notFoundHtml = injectSeoAndSsrIntoHtml({
+    template,
+    meta: notFoundMeta,
+    baseUrl,
+    jsonLd: notFoundJsonLd,
+    appHtml: notFoundAppHtml,
+    products: PRODUCTS,
+    pathname: '/san-pham/khong-ton-tai',
+    ga4Id,
+    gscToken
+  });
+  fs.writeFileSync(path.resolve(distDir, '404.html'), notFoundHtml, 'utf-8');
 
   // 6. Generate static dist/robots.txt for Vercel / static hosting
   const robotsTxt = [

@@ -28,15 +28,16 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onClearCart,
   onShowToast
 }) => {
-  const [showDevelopingNotice, setShowDevelopingNotice] = useState(false);
+  const [showQuotePreview, setShowQuotePreview] = useState(false);
   const [copiedZalo, setCopiedZalo] = useState(false);
 
   const totals = calculateCartTotals(cart);
+  const quoteMessage = cart.length > 0 ? buildZaloOrderMessage(cart) : '';
 
   const handleClose = useCallback(() => {
     onClose();
     setTimeout(() => {
-      setShowDevelopingNotice(false);
+      setShowQuotePreview(false);
     }, 250);
   }, [onClose]);
 
@@ -50,11 +51,20 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   }, [isOpen, handleClose]);
 
   const handleCopyZaloOrder = () => {
+    if (cart.length === 0) {
+      onShowToast(
+        `Giỏ hàng đang trống — hãy chọn hải sản hoặc gọi Zalo ${STORE_PHONE_DISPLAY}!`
+      );
+      return;
+    }
     const msg = buildZaloOrderMessage(cart);
-    navigator.clipboard?.writeText(msg);
+    navigator.clipboard?.writeText(msg).catch(() => {});
     setCopiedZalo(true);
-    onShowToast('Đã sao chép danh sách hải sản để gửi qua Zalo!');
-    setTimeout(() => setCopiedZalo(false), 2500);
+    setShowQuotePreview(true);
+    onShowToast(
+      'Đã sao chép danh sách món! Mở Zalo và dán gửi Yến Hải để nhận video & báo giá ngay.'
+    );
+    setTimeout(() => setCopiedZalo(false), 3000);
   };
 
   return (
@@ -92,7 +102,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 type="button"
                 onClick={() => {
                   onClearCart();
-                  setShowDevelopingNotice(false);
+                  setShowQuotePreview(false);
                   onShowToast('Đã làm trống giỏ hàng.');
                 }}
                 className="text-xs font-label text-light-on-surface/60 hover:text-accent underline cursor-pointer"
@@ -206,24 +216,54 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             ))
           )}
 
-          {/* Notice when user clicks "Yêu cầu đặt hàng" */}
-          {showDevelopingNotice && (
+          {/* Quick Quote Summary & Direct Zalo Send Panel */}
+          {showQuotePreview && cart.length > 0 && (
             <div
-              role="alert"
-              className="mt-4 p-4 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 space-y-2.5"
+              id="cartQuoteSummaryBox"
+              role="region"
+              aria-label="Danh sách hải sản cần báo giá qua Zalo"
+              className="mt-4 p-4 rounded-lg bg-sky-50 border border-sky-200 text-sky-950 space-y-2.5"
             >
-              <div className="flex items-start gap-2">
-                <span className="material-symbols-outlined text-amber-600 text-[22px] shrink-0">
-                  construction
-                </span>
-                <div>
-                  <h3 className="font-headline text-title-sm font-bold text-amber-950">
-                    Tính năng đặt hàng trực tuyến trên giỏ hàng hiện chưa phát triển
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-ocean-blue text-[20px] shrink-0">
+                    assignment_turned_in
+                  </span>
+                  <h3 className="font-headline text-title-sm font-bold text-light-primary">
+                    Đã sao chép danh sách gửi Zalo
                   </h3>
-                  <p className="font-body text-xs text-amber-900 mt-1 leading-relaxed">
-                    Hiện tại chức năng thanh toán &amp; gửi đơn tự động qua giỏ hàng đang được phát triển. Quý khách vui lòng liên hệ trực tiếp qua <strong>Hotline/Zalo {STORE_PHONE_DISPLAY}</strong> hoặc <strong>Facebook Hải Sản Yến Hải</strong> để vựa gửi video khay hàng thực tế và báo giá ngay lập tức!
-                  </p>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setShowQuotePreview(false)}
+                  aria-label="Ẩn bảng xem trước danh sách báo giá"
+                  className="text-xs font-label text-light-on-surface/60 hover:text-light-primary cursor-pointer"
+                >
+                  Ẩn
+                </button>
+              </div>
+              <pre className="p-2.5 rounded bg-white border border-sky-200/80 text-[11px] font-body text-light-on-surface whitespace-pre-wrap leading-relaxed max-h-36 overflow-y-auto">
+                {quoteMessage}
+              </pre>
+              <div className="flex items-center gap-2 pt-0.5">
+                <a
+                  href={STORE_ZALO_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 py-2 px-3 rounded-DEFAULT bg-ocean-blue hover:bg-ocean-blue/90 text-white font-label text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors"
+                >
+                  <span className="material-symbols-outlined text-[16px]">
+                    open_in_new
+                  </span>
+                  <span>Mở Zalo Dán &amp; Gửi Ngay</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyZaloOrder}
+                  className="py-2 px-3 rounded-DEFAULT bg-white hover:bg-sky-100 border border-sky-300 text-ocean-blue font-label text-xs font-bold cursor-pointer transition-colors"
+                >
+                  {copiedZalo ? 'Đã chép!' : 'Chép lại'}
+                </button>
               </div>
             </div>
           )}
@@ -257,18 +297,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           <div className="space-y-2">
             <button
               type="button"
-              onClick={() => {
-                setShowDevelopingNotice(true);
-                onShowToast(
-                  'Tính năng đặt hàng qua giỏ hàng hiện chưa phát triển. Vui lòng gọi hoặc nhắn Zalo 0356.136.859!'
-                );
-              }}
-              className="w-full py-3 rounded-DEFAULT bg-slate-200 hover:bg-slate-300 text-light-primary font-label text-label-md font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors"
+              onClick={handleCopyZaloOrder}
+              className="w-full py-3 rounded-DEFAULT bg-accent hover:bg-accent-hover text-white font-label text-label-md font-bold flex items-center justify-center gap-2 cursor-pointer shadow-sm transition-colors"
             >
-              <span className="material-symbols-outlined text-amber-600 text-[20px]">
-                construction
+              <span className="material-symbols-outlined text-[20px]">
+                {copiedZalo ? 'check_circle' : 'content_paste_go'}
               </span>
-              <span>Yêu Cầu Đặt Hàng (Chưa phát triển)</span>
+              <span>
+                {copiedZalo
+                  ? 'Đã Chép Danh Sách — Bấm Mở Zalo Ngay'
+                  : 'Gửi Danh Sách Báo Giá Qua Zalo'}
+              </span>
             </button>
 
             <div className="grid grid-cols-2 gap-2">

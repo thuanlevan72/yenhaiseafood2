@@ -114,15 +114,7 @@ export const ProductQuickModal: React.FC<ProductQuickModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <article
-        itemScope
-        itemType="https://schema.org/Product"
-        className="bg-white rounded-t-2xl sm:rounded-xl border border-light-outline-variant shadow-2xl max-w-4xl w-full max-h-[92dvh] overflow-y-auto flex flex-col"
-      >
-        <meta itemProp="sku" content={product.sku || `YH-SP-0${product.id}`} />
-        <div itemProp="brand" itemScope itemType="https://schema.org/Brand">
-          <meta itemProp="name" content="Hải Sản Yến Hải" />
-        </div>
+      <article className="bg-white rounded-t-2xl sm:rounded-xl border border-light-outline-variant shadow-2xl max-w-4xl w-full max-h-[92dvh] overflow-y-auto flex flex-col">
 
         {/* Sticky Top Breadcrumb & Close Header */}
         <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-md px-3.5 sm:px-6 py-3 border-b border-light-outline-variant flex items-center justify-between gap-2 sm:gap-3">
@@ -168,7 +160,6 @@ export const ProductQuickModal: React.FC<ProductQuickModalProps> = ({
                   src={product.image}
                   alt={product.seoAlt || product.name}
                   title={product.seoTitle || product.name}
-                  itemProp="image"
                   className="w-full h-full object-cover"
                 />
               )}
@@ -278,23 +269,18 @@ export const ProductQuickModal: React.FC<ProductQuickModalProps> = ({
                   <span className="font-semibold text-ocean-blue">
                     {product.subtitle}
                   </span>
-                  <span
-                    itemProp="aggregateRating"
-                    itemScope
-                    itemType="https://schema.org/AggregateRating"
-                    className="inline-flex items-center gap-1 font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded border border-amber-200"
-                  >
-                    <span>★</span>
-                    <span itemProp="ratingValue">{product.rating.toFixed(1)}</span>
-                    <span className="text-light-on-surface/60 font-normal">
-                      (<span itemProp="reviewCount">{product.reviewsCount}</span> đánh giá)
+                  <span className="inline-flex items-center gap-1 font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                    <span>✓</span>
+                    <span>
+                      {product.reviewsCount > 0
+                        ? `${product.rating.toFixed(1)}★ (${product.reviewsCount} phản hồi thực tế)`
+                        : 'Tuyển chọn loại 1 • Bao ăn 1 đổi 1'}
                     </span>
                   </span>
                 </div>
 
                 <h2
                   id="quickViewTitle"
-                  itemProp="name"
                   className="font-headline text-headline-md text-light-primary font-extrabold leading-snug"
                 >
                   {product.name}
@@ -302,15 +288,7 @@ export const ProductQuickModal: React.FC<ProductQuickModalProps> = ({
               </div>
 
               {/* Price & Direct Contact Banner */}
-              <div
-                itemProp="offers"
-                itemScope
-                itemType="https://schema.org/Offer"
-                className="p-3 sm:p-3.5 rounded-lg bg-rose-50/70 border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-              >
-                <meta itemProp="priceCurrency" content="VND" />
-                <meta itemProp="price" content="0" />
-                <link itemProp="availability" href="https://schema.org/InStock" />
+              <div className="p-3 sm:p-3.5 rounded-lg bg-rose-50/70 border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <span className="block text-[11px] font-label uppercase font-bold text-light-on-surface/60">
                     Báo giá gốc tại vựa theo ngày ({product.unit.replace('/', '').trim()}):
@@ -344,10 +322,7 @@ export const ProductQuickModal: React.FC<ProductQuickModalProps> = ({
 
               {/* Concise Description & 3 Key Highlights */}
               <div className="space-y-2">
-                <p
-                  itemProp="description"
-                  className="font-body text-body-md text-light-on-surface/85 leading-relaxed"
-                >
+                <p className="font-body text-body-md text-light-on-surface/85 leading-relaxed">
                   {product.description}
                 </p>
 
